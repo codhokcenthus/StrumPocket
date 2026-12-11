@@ -50,7 +50,7 @@ class GuitarAudioEngine {
       channels: 1,
       sampleRate: sampleRate,
     );
-    await stream.resume();
+    stream.resume();
 
     // Prime the stream with two silent blocks to prevent initial underrun.
     _blockBuffer.fillRange(0, _blockSize, 0.0);
