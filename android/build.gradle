@@ -17,11 +17,19 @@ tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
 subprojects {
-    afterEvaluate { project ->
+    def fixCompileSdk = { project ->
         if (project.hasProperty('android')) {
             project.android {
                 compileSdkVersion 35
             }
+        }
+    }
+
+    if (project.state.executed) {
+        fixCompileSdk(project)
+    } else {
+        project.afterEvaluate {
+            fixCompileSdk(project)
         }
     }
 }
