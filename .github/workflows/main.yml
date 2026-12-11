@@ -16,9 +16,17 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - run: flutter pub get
-      - run: flutter build apk --release
+      - name: Locate pubspec and resolve dependencies
+        run: |
+          PUBSPEC_DIR=$(dirname $(find . -name "pubspec.yaml" -maxdepth 3 | head -n 1))
+          echo "APP_DIR=$PUBSPEC_DIR" >> $GITHUB_ENV
+          cd "$PUBSPEC_DIR"
+          flutter pub get || flutter pub upgrade --major-versions
+      - name: Build Release APK
+        run: |
+          cd "$APP_DIR"
+          flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: StrumPocket-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: ${{ env.APP_DIR }}/build/app/outputs/flutter-apk/app-release.apk
